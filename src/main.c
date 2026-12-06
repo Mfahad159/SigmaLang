@@ -4,6 +4,9 @@
  *   --tokens   Phase 2: print every token (line, token, lexeme)
  *   --ast      Phases 3-4: print the syntax tree (with types after Phase 4)
  *   --symtab   Phase 4: print the symbol table (all scopes)
+ *   --tac      Phase 5: print the three-address code
+ *   --quads    Phase 5: print the TAC as a quadruple table
+ *   --triples  Phase 5: print the TAC as a triple table
  * With no option it checks the program and reports errors.
  */
 #include <stdio.h>
@@ -12,6 +15,7 @@
 #include "ast.h"
 #include "symtab.h"
 #include "semantic.h"
+#include "tac.h"
 
 extern FILE *yyin;
 extern int   yylineno;
@@ -29,17 +33,24 @@ static void usage(void) {
         "usage: sigmac [options] program.sg\n"
         "  --tokens   show the token stream          (Phase 2: lexical analysis)\n"
         "  --ast      show the annotated syntax tree (Phases 3-4)\n"
-        "  --symtab   show the symbol table          (Phase 4: semantic analysis)\n");
+        "  --symtab   show the symbol table          (Phase 4: semantic analysis)\n"
+        "  --tac      show three-address code        (Phase 5: intermediate code)\n"
+        "  --quads    show TAC as quadruples         (Phase 5)\n"
+        "  --triples  show TAC as triples            (Phase 5)\n");
 }
 
 int main(int argc, char **argv) {
     int show_tokens = 0, show_ast = 0, show_symtab = 0;
+    int show_tac = 0, show_quads = 0, show_triples = 0;
     const char *file = NULL;
 
     for (int i = 1; i < argc; i++) {
         if      (!strcmp(argv[i], "--tokens")) show_tokens = 1;
         else if (!strcmp(argv[i], "--ast"))    show_ast = 1;
         else if (!strcmp(argv[i], "--symtab")) show_symtab = 1;
+        else if (!strcmp(argv[i], "--tac"))    show_tac = 1;
+        else if (!strcmp(argv[i], "--quads"))  show_quads = 1;
+        else if (!strcmp(argv[i], "--triples")) show_triples = 1;
         else if (!strcmp(argv[i], "--help") || !strcmp(argv[i], "-h")) { usage(); return 0; }
         else if (argv[i][0] == '-') { fprintf(stderr, "unknown option %s\n", argv[i]); usage(); return 1; }
         else file = argv[i];
@@ -57,7 +68,7 @@ int main(int argc, char **argv) {
         printf("%-5s %-12s %s\n", "LINE", "TOKEN", "LEXEME");
         while (yylex() != 0) { }
         printf("=== %d lexical error(s) ===\n", lex_errors);
-        if (!show_ast && !show_symtab) return lex_errors ? 1 : 0;
+        if (!show_ast && !show_symtab && !show_tac && !show_quads && !show_triples) return lex_errors ? 1 : 0;
         /* re-open the file so the parser starts from the beginning */
         print_tokens = 0;
         fclose(yyin);
@@ -90,7 +101,23 @@ int main(int argc, char **argv) {
         fprintf(stderr, "%d semantic error(s). Compilation stopped.\n", sem_errors);
         return 1;
     }
-    if (!show_ast && !show_symtab)
+
+    /* Phase 5: three-address code */
+    tac_generate(ast_root);
+    if (show_tac) {
+        printf("=== Phase 5: three-address code for %s (%d instructions) ===\n", file, ncode);
+        tac_print(stdout, code, ncode);
+    }
+    if (show_quads) {
+        printf("=== Phase 5: quadruples for %s ===\n", file);
+        tac_print_quads(stdout, code, ncode);
+    }
+    if (show_triples) {
+        printf("=== Phase 5: triples for %s ===\n", file);
+        tac_print_triples(stdout, code, ncode);
+    }
+
+    if (!show_ast && !show_symtab && !show_tac && !show_quads && !show_triples)
         printf("%s: no lexical, syntax or semantic errors.\n", file);
     return 0;
 }

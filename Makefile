@@ -6,7 +6,7 @@ CFLAGS  = -Wall -g -Isrc -Ibuild
 BUILD   = build
 TARGET  = sigmac
 
-SRCS    = src/main.c src/ast.c src/symtab.c src/semantic.c
+SRCS    = src/main.c src/ast.c src/symtab.c src/semantic.c src/tac.c
 GEN     = $(BUILD)/parser.tab.c $(BUILD)/lex.yy.c
 
 all: $(TARGET)

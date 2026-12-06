@@ -1,0 +1,36 @@
+@@ 03_tac_demo.sg - small program used to show Phase 5 (TAC) and Phase 6 (optimization)
+program TacDemo {
+
+    func num max(num a, num b) {
+        when (a > b) { give a; } otherwise { give b; }
+    }
+
+    main {
+        num x = 4;
+        num y = 2 * 3 + x;           @@ arithmetic, constant sub-expression
+        decimal avg = (x + y) / 2;   @@ num -> decimal conversion
+        num arr[5];
+        num sum = 0;
+
+        repeat (num i = 0; i < 5; i += 1) {
+            arr[i] = i * i;          @@ array store, index * 4
+            sum += arr[i];
+        }
+
+        num k = 0;
+        aslongas (k < 3) {
+            when (k == 1) { k += 1; skip; }
+            k += 1;
+        }
+
+        do { k -= 1; } aslongas (k > 0 and sum > 0);
+
+        choose (x) {
+            option 1: show("one"); stop;
+            option 4: show("four");      @@ falls through to fallback
+            fallback: show("default");
+        }
+
+        show("max = ", max(x, y), ", sum = ", sum, ", avg = ", avg);
+    }
+}
