@@ -1,0 +1,12 @@
+@@ err_syntax.sg - syntax errors the parser must report (and recover from)
+program SynErrors {
+    main {
+        num a = 5
+        num b = 10;              @@ missing ';' on the line above
+        flag c = a < b < 3;      @@ relational operators are non-associative
+        show("still parsing after errors");
+        when (a > b {            @@ missing ')'
+            show("bigger");
+        }
+    }
+}

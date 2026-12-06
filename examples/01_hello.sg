@@ -1,0 +1,7 @@
+@@ 01_hello.sg - the smallest SigmaLang program
+program Hello {
+    main {
+        text name = "SigmaLang";
+        show("Hello from ", name, "!");
+    }
+}

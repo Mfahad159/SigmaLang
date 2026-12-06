@@ -1,0 +1,2 @@
+# keep Linux line endings so make/flex/bison work in WSL
+* text=auto eol=lf

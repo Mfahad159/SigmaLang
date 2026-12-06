@@ -1,0 +1,10 @@
+@@ err_lexical.sg - lexical errors the scanner must report
+program LexErrors {
+    main {
+        num 2count = 5;          @@ identifier cannot start with a digit
+        num price = 10 $ 2;      @@ unknown character '$'
+        text msg = "no closing quote;
+        letter c = 'ab';         @@ bad character literal
+        num thisIdentifierIsDefinitelyWayTooLongToBeValid = 1;
+    }
+}

@@ -1,0 +1,116 @@
+@* 02_all_features.sg
+   Uses every construct the project requires:
+   types, operators, when/otherwise, choose, repeat, aslongas,
+   do-aslongas, functions, arrays, take and show.            *@
+program Showcase {
+
+    @@ function with parameters and a return value
+    func num square(num x) {
+        give x * x;
+    }
+
+    @@ overloaded: same name, different parameter type
+    func decimal square(decimal x) {
+        give x * x;
+    }
+
+    @@ array parameter
+    func num total(num list[], num size) {
+        num sum = 0;
+        repeat (num i = 0; i < size; i += 1) {
+            sum += list[i];
+        }
+        give sum;
+    }
+
+    func flag isEven(num n) {
+        give n % 2 == 0;
+    }
+
+    func none banner(text title) {
+        show("==== ", title, " ====");
+        give;
+    }
+
+    main {
+        @@ ---- data types ----
+        num     age    = 20;
+        decimal pi     = 3.14;
+        letter  grade  = 'A';
+        text    name   = "Ali";
+        flag    active = true;
+
+        banner("Data types");
+        show(age, " ", pi, " ", grade, " ", name, " ", active);
+
+        @@ ---- arithmetic, relational, logical ----
+        banner("Operators");
+        num a = 17;
+        num b = 5;
+        show("a + b = ", a + b, ",  a - b = ", a - b, ",  a * b = ", a * b);
+        show("a / b = ", a / b, ",  a % b = ", a % b);
+        show("a > b and not (a == b): ", a > b and not (a == b));
+        show("mixed num + decimal: ", a + pi);
+
+        @@ ---- if / if-else / nested if ----
+        banner("When / otherwise");
+        when (age >= 18) {
+            show(name, " is an adult");
+        }
+        when (grade == 'A') {
+            show("Excellent");
+        } otherwise when (grade == 'B') {
+            show("Good");
+        } otherwise {
+            when (active) {
+                show("Keep trying");
+            }
+        }
+
+        @@ ---- switch-case ----
+        banner("Choose");
+        num day = 3;
+        choose (day) {
+            option 1: show("Monday");    stop;
+            option 2: show("Tuesday");   stop;
+            option 3: show("Wednesday"); stop;
+            fallback: show("Some other day");
+        }
+
+        @@ ---- arrays and loops ----
+        banner("Loops and arrays");
+        num marks[5] = {70, 85, 90, 65, 80};
+        repeat (num i = 0; i < 5; i += 1) {
+            when (marks[i] < 70) { skip; }
+            show("marks[", i, "] = ", marks[i]);
+        }
+        show("total = ", total(marks, 5));
+
+        num n = 3;
+        aslongas (n > 0) {
+            show("countdown ", n);
+            n -= 1;
+        }
+
+        num k = 0;
+        do {
+            k += 1;
+            when (k == 4) { stop; }
+        } aslongas (k < 10);
+        show("do-aslongas stopped at k = ", k);
+
+        @@ ---- functions and overloading ----
+        banner("Functions");
+        show("square(7) = ", square(7));
+        show("square(1.5) = ", square(1.5));
+        show("isEven(10) = ", isEven(10));
+        show("text concat: ", "Sigma" + "Lang");
+
+        @@ ---- input ----
+        banner("Input");
+        num years;
+        show("Enter your age:");
+        take(years);
+        show("Next year you will be ", years + 1);
+    }
+}

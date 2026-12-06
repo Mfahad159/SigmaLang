@@ -1,0 +1,11 @@
+# build output
+build/
+sigmac
+*.o
+*.exe
+
+# course material (instructor's slides and handout) - kept local, not published
+Reference slides/
+Slides_Markdown/
+Semester_Project.docx
+~$*
