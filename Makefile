@@ -6,7 +6,7 @@ CFLAGS  = -Wall -g -Isrc -Ibuild
 BUILD   = build
 TARGET  = sigmac
 
-SRCS    = src/main.c src/ast.c src/symtab.c src/semantic.c src/tac.c src/optimize.c
+SRCS    = src/main.c src/ast.c src/symtab.c src/semantic.c src/tac.c src/optimize.c src/codegen.c src/vm.c
 GEN     = $(BUILD)/parser.tab.c $(BUILD)/lex.yy.c
 
 all: $(TARGET)
@@ -27,7 +27,7 @@ $(TARGET): $(SRCS) $(GEN) src/*.h
 
 # run every example program through the compiler
 test: $(TARGET)
-	@for f in examples/*.sg; do echo "== $$f"; ./$(TARGET) $$f || true; done
+	@for f in examples/*.sg; do echo "== $$f"; ./$(TARGET) --run $$f < /dev/null || true; done
 
 clean:
 	rm -rf $(BUILD) $(TARGET)

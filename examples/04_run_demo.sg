@@ -1,0 +1,55 @@
+@@ 04_run_demo.sg - programs for the live run on the Sigma Register Machine (Phase 7)
+@* recursion, arrays passed to functions, sorting, and a big expression
+   that needs many registers (input comes from take)                   *@
+program RunDemo {
+
+    @@ recursion: every call gets its own frame
+    func num factorial(num n) {
+        when (n <= 1) { give 1; }
+        give n * factorial(n - 1);
+    }
+
+    func num fib(num n) {
+        when (n < 2) { give n; }
+        give fib(n - 1) + fib(n - 2);
+    }
+
+    @@ arrays are passed by reference
+    func none sort(num a[], num size) {
+        repeat (num i = 0; i < size - 1; i += 1) {
+            repeat (num j = 0; j < size - 1 - i; j += 1) {
+                when (a[j] > a[j + 1]) {
+                    num tmp = a[j];
+                    a[j] = a[j + 1];
+                    a[j + 1] = tmp;
+                }
+            }
+        }
+    }
+
+    func none print(num a[], num size) {
+        repeat (num i = 0; i < size; i += 1) {
+            show("  a[", i, "] = ", a[i]);
+        }
+    }
+
+    main {
+        show("5! = ", factorial(5), ",  10! = ", factorial(10));
+        show("fib(15) = ", fib(15));
+
+        num data[6];
+        data[0] = 42; data[1] = 7; data[2] = 19; data[3] = 3; data[4] = 88; data[5] = 23;
+        sort(data, 6);
+        show("sorted:");
+        print(data, 6);
+
+        @@ values are read at run time, so nothing can be folded at compile time
+        num a; num b; num c; num d;
+        show("Enter four numbers:");
+        take(a); take(b); take(c); take(d);
+        num r = (a + b) * (c + d) - (a - b) * (c - d) + (a * c - b * d) * (a + d);
+        show("r = ", r);
+        decimal mean = (a + b + c + d) / 4.0;
+        show("mean = ", mean);
+    }
+}

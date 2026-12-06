@@ -10,6 +10,9 @@
  *   --cfg      Phase 6: print basic blocks and the control-flow graph
  *   --dag      Phase 6: print the DAG of every basic block
  *   --opt      Phase 6: optimize and show every transformation + summary
+ *   --asm      Phase 7: print the Sigma Register Machine code, costs, registers
+ *   --run      Phase 7: run the program on the SRM simulator
+ *   --noopt    skip Phase 6 (to compare the cost with and without optimization)
  * With no option it checks the program and reports errors.
  */
 #include <stdio.h>
@@ -20,6 +23,7 @@
 #include "semantic.h"
 #include "tac.h"
 #include "optimize.h"
+#include "codegen.h"
 
 extern FILE *yyin;
 extern int   yylineno;
@@ -43,13 +47,17 @@ static void usage(void) {
         "  --triples  show TAC as triples            (Phase 5)\n"
         "  --cfg      show basic blocks + flow graph (Phase 6)\n"
         "  --dag      show the DAG of each block     (Phase 6)\n"
-        "  --opt      show the optimization report   (Phase 6: code optimization)\n");
+        "  --opt      show the optimization report   (Phase 6: code optimization)\n"
+        "  --asm      show the target machine code   (Phase 7: code generation)\n"
+        "  --run      run the program on the SRM simulator (Phase 7)\n"
+        "  --noopt    skip the optimizer (compare costs with and without Phase 6)\n");
 }
 
 int main(int argc, char **argv) {
     int show_tokens = 0, show_ast = 0, show_symtab = 0;
     int show_tac = 0, show_quads = 0, show_triples = 0;
     int show_cfg = 0, show_dag = 0, show_opt = 0;
+    int show_asm = 0, run = 0, noopt = 0;
     const char *file = NULL;
 
     for (int i = 1; i < argc; i++) {
@@ -62,6 +70,9 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--cfg"))    show_cfg = 1;
         else if (!strcmp(argv[i], "--dag"))    show_dag = 1;
         else if (!strcmp(argv[i], "--opt"))    show_opt = 1;
+        else if (!strcmp(argv[i], "--asm"))    show_asm = 1;
+        else if (!strcmp(argv[i], "--run"))    run = 1;
+        else if (!strcmp(argv[i], "--noopt"))  noopt = 1;
         else if (!strcmp(argv[i], "--help") || !strcmp(argv[i], "-h")) { usage(); return 0; }
         else if (argv[i][0] == '-') { fprintf(stderr, "unknown option %s\n", argv[i]); usage(); return 1; }
         else file = argv[i];
@@ -79,7 +90,7 @@ int main(int argc, char **argv) {
         printf("%-5s %-12s %s\n", "LINE", "TOKEN", "LEXEME");
         while (yylex() != 0) { }
         printf("=== %d lexical error(s) ===\n", lex_errors);
-        if (!show_ast && !show_symtab && !show_tac && !show_quads && !show_triples && !show_cfg && !show_dag && !show_opt) return lex_errors ? 1 : 0;
+        if (!show_ast && !show_symtab && !show_tac && !show_quads && !show_triples && !show_cfg && !show_dag && !show_opt && !show_asm && !run) return lex_errors ? 1 : 0;
         /* re-open the file so the parser starts from the beginning */
         print_tokens = 0;
         fclose(yyin);
@@ -137,9 +148,20 @@ int main(int argc, char **argv) {
         printf("=== Phase 6: original three-address code for %s ===\n", file);
         tac_print(stdout, code, ncode);
     }
-    optimize(stdout, show_opt, show_dag);
+    if (!noopt) optimize(stdout, show_opt, show_dag);
 
-    if (!show_ast && !show_symtab && !show_tac && !show_quads && !show_triples && !show_cfg && !show_dag && !show_opt)
+    /* Phase 7: target code generation and simulation */
+    if (show_asm || run) {
+        codegen(stdout, show_asm);
+        if (show_asm) ershov_report(stdout, ast_root);
+        if (run) {
+            if (show_asm) printf("\n=== Phase 7: running %s on the Sigma Register Machine ===\n", file);
+            fflush(stdout);
+            return vm_run(1);
+        }
+    }
+
+    if (!show_ast && !show_symtab && !show_tac && !show_quads && !show_triples && !show_cfg && !show_dag && !show_opt && !show_asm && !run)
         printf("%s: no lexical, syntax or semantic errors.\n", file);
     return 0;
 }
