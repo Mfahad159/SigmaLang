@@ -429,6 +429,7 @@ const char *qop_symbol(QOp op) {
         case Q_CALL: return "call"; case Q_RETURN: return "return"; case Q_FUNC: return "func";
         case Q_FPARAM: return "formal"; case Q_ENDFUNC: return "endfunc"; case Q_WRITE: return "write";
         case Q_WRITELN: return "writeln"; case Q_READ: return "read"; case Q_HALT: return "halt";
+        case Q_NOP: return "nop";
     }
     return "?";
 }
@@ -502,6 +503,7 @@ void tac_print_one(FILE *out, Quad *q) {
     case Q_WRITELN:  fprintf(out, "writeln"); break;
     case Q_READ:     fprintf(out, "read %s", r); break;
     case Q_HALT:     fprintf(out, "halt"); break;
+    case Q_NOP:      fprintf(out, "nop"); break;
     default:
         if (q_is_binary(q->op)) {
             const char *tag = (q->type == T_DECIMAL && q->op <= Q_NE) ? "f" : "";

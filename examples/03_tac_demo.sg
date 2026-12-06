@@ -5,6 +5,15 @@ program TacDemo {
         when (a > b) { give a; } otherwise { give b; }
     }
 
+    @@ shows loop-invariant code motion, strength reduction and algebraic simplification
+    func num scale(num n, num f) {
+        num total = 0;
+        repeat (num j = 0; j < n; j += 1) {
+            total += j * 2 + f * f + 0;   @@ f * f is loop-invariant, j * 2 -> j + j, + 0 removed
+        }
+        give total * 1;                   @@ * 1 removed
+    }
+
     main {
         num x = 4;
         num y = 2 * 3 + x;           @@ arithmetic, constant sub-expression
@@ -13,7 +22,7 @@ program TacDemo {
         num sum = 0;
 
         repeat (num i = 0; i < 5; i += 1) {
-            arr[i] = i * i;          @@ array store, index * 4
+            arr[i] = i * i + x * y;  @@ array store, index * 4; x * y is loop-invariant
             sum += arr[i];
         }
 
@@ -31,6 +40,6 @@ program TacDemo {
             fallback: show("default");
         }
 
-        show("max = ", max(x, y), ", sum = ", sum, ", avg = ", avg);
+        show("max = ", max(x, y), ", scale = ", scale(3, x), ", sum = ", sum, ", avg = ", avg);
     }
 }

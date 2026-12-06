@@ -51,7 +51,8 @@ typedef enum {
     Q_WRITE,        /* write a1 (show one value)             */
     Q_WRITELN,      /* end of a show statement (newline)     */
     Q_READ,         /* read res (take)                       */
-    Q_HALT          /* end of main                           */
+    Q_HALT,         /* end of main                           */
+    Q_NOP           /* deleted instruction (used by the optimizer) */
 } QOp;
 
 typedef struct {
