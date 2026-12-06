@@ -1,0 +1,47 @@
+@@ err_semantic.sg - semantic errors the type checker must report
+program SemErrors {
+
+    func num add(num a, num b) {
+        give a + b;
+    }
+
+    func flag check(num x) {
+        num y = x * 2;           @@ no 'give' in a flag function
+    }
+
+    func none hello() {
+        give 5;                  @@ a none function cannot give a value
+    }
+
+    main {
+        num count = 10;
+        num count = 20;          @@ redeclared in the same scope
+        total = 5;               @@ undeclared variable
+        num pi = 3.14;           @@ decimal -> num is not automatic
+        text name = "Ali";
+        num bad = name * 2;      @@ text cannot be multiplied
+        flag ok = count;         @@ num is not a flag
+
+        when (count) {           @@ condition must be a flag
+            show("yes");
+        }
+
+        show(add(1));            @@ wrong number of arguments
+        show(add(1, "two"));     @@ wrong argument type
+        show(sub(1, 2));         @@ undeclared function
+
+        num marks[3] = {1, 2, 3, 4};   @@ too many initial values
+        marks[5] = 1;            @@ index outside the array
+        show(marks);             @@ array without index
+
+        stop;                    @@ stop outside a loop
+        give 1;                  @@ give is not allowed in main
+
+        @@ these are fine: scoping and implicit conversion
+        {
+            num count = 99;      @@ allowed: inner scope hides outer count
+            decimal d = count;   @@ allowed: num -> decimal
+            show(count, d);
+        }
+    }
+}

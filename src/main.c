@@ -2,17 +2,22 @@
  *
  * Usage: sigmac [options] program.sg
  *   --tokens   Phase 2: print every token (line, token, lexeme)
- *   --ast      Phase 3: print the abstract syntax tree
+ *   --ast      Phases 3-4: print the syntax tree (with types after Phase 4)
+ *   --symtab   Phase 4: print the symbol table (all scopes)
  * With no option it checks the program and reports errors.
  */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "ast.h"
+#include "symtab.h"
+#include "semantic.h"
 
 extern FILE *yyin;
+extern int   yylineno;
 extern int   yyparse(void);
 extern int   yylex(void);
+extern void  yyrestart(FILE *);
 extern int   print_tokens, lex_errors, syn_errors;
 extern Node *ast_root;
 
@@ -22,17 +27,19 @@ static void usage(void) {
     fprintf(stderr,
         "SigmaLang compiler\n"
         "usage: sigmac [options] program.sg\n"
-        "  --tokens   show the token stream      (Phase 2: lexical analysis)\n"
-        "  --ast      show the syntax tree       (Phase 3: syntax analysis)\n");
+        "  --tokens   show the token stream          (Phase 2: lexical analysis)\n"
+        "  --ast      show the annotated syntax tree (Phases 3-4)\n"
+        "  --symtab   show the symbol table          (Phase 4: semantic analysis)\n");
 }
 
 int main(int argc, char **argv) {
-    int show_tokens = 0, show_ast = 0;
+    int show_tokens = 0, show_ast = 0, show_symtab = 0;
     const char *file = NULL;
 
     for (int i = 1; i < argc; i++) {
         if      (!strcmp(argv[i], "--tokens")) show_tokens = 1;
         else if (!strcmp(argv[i], "--ast"))    show_ast = 1;
+        else if (!strcmp(argv[i], "--symtab")) show_symtab = 1;
         else if (!strcmp(argv[i], "--help") || !strcmp(argv[i], "-h")) { usage(); return 0; }
         else if (argv[i][0] == '-') { fprintf(stderr, "unknown option %s\n", argv[i]); usage(); return 1; }
         else file = argv[i];
@@ -50,11 +57,9 @@ int main(int argc, char **argv) {
         printf("%-5s %-12s %s\n", "LINE", "TOKEN", "LEXEME");
         while (yylex() != 0) { }
         printf("=== %d lexical error(s) ===\n", lex_errors);
-        if (!show_ast) return lex_errors ? 1 : 0;
+        if (!show_ast && !show_symtab) return lex_errors ? 1 : 0;
         /* re-open the file so the parser starts from the beginning */
         print_tokens = 0;
-        extern int yylineno;
-        extern void yyrestart(FILE *);
         fclose(yyin);
         yyin = fopen(file, "r");
         yyrestart(yyin);
@@ -70,11 +75,22 @@ int main(int argc, char **argv) {
         return 1;
     }
 
+    /* Phase 4: semantic analysis */
+    int sem_errors = analyze(ast_root);
+
     if (show_ast) {
-        printf("=== Phase 3: abstract syntax tree for %s ===\n", file);
+        printf("=== Phases 3-4: annotated syntax tree for %s ===\n", file);
         print_ast(ast_root, stdout);
-    } else {
-        printf("%s: no lexical or syntax errors.\n", file);
     }
+    if (show_symtab) {
+        printf("=== Phase 4: symbol table for %s ===\n", file);
+        st_print(stdout);
+    }
+    if (sem_errors) {
+        fprintf(stderr, "%d semantic error(s). Compilation stopped.\n", sem_errors);
+        return 1;
+    }
+    if (!show_ast && !show_symtab)
+        printf("%s: no lexical, syntax or semantic errors.\n", file);
     return 0;
 }
